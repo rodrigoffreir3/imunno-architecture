@@ -1,93 +1,85 @@
-# Imunno System (IoT Edition)
+# Imunno System · Linux EDR (eBPF + Behavioral Machine Learning)
 
-![Version](https://img.shields.io/badge/Version-12.0.0--IoT-blue?style=for-the-badge&logo=semver) ![Platform](https://img.shields.io/badge/Platform-ARM64%20|%20MIPS%20|%20x86-orange?style=for-the-badge&logo=linux) ![Energy](https://img.shields.io/badge/Energy-Eco--Throttling™-green?style=for-the-badge&logo=energy) ![License](https://img.shields.io/badge/License-Proprietary-red?style=for-the-badge)
+![Linux Kernel](https://img.shields.io/badge/Linux%20Kernel-eBPF%20CO--RE-4A6FA5?style=for-the-badge&logo=linux&logoColor=white)
+![Detection](https://img.shields.io/badge/Detection-Behavioral%20ML%20%26%20Zero--Day-256B4B?style=for-the-badge)
+![Stack](https://img.shields.io/badge/Stack-C%20%7C%20Go%20%7C%20eBPF%20%7C%20gRPC-1F1E1B?style=for-the-badge)
+![INPI](https://img.shields.io/badge/Registro%20INPI-512025006506--0-7A5200?style=for-the-badge)
 
-[![Ver Pitch Deck](https://img.shields.io/badge/▶_Ver_Pitch_Deck-Apresentação_Interativa-38bdf8?style=for-the-badge&logo=google-chrome&logoColor=white)](https://rodrigoffreir3.github.io/imunno-pitch/)
+[![Abrir Demo Interativa](https://img.shields.io/badge/%E2%96%B6%20Abrir%20Demo%20Interativa-Imunno%20EDR%20(30s)-4A6FA5?style=for-the-badge)](https://rodrigofreire.dev.br/imunno-demo/)
+[![Ver Portfólio Técnico](https://img.shields.io/badge/Portf%C3%B3lio-rodrigofreire.dev.br-1F1E1B?style=for-the-badge)](https://rodrigofreire.dev.br/projetos/imunno-system/)
 
-> **"Segurança Máxima. Consumo Zero."**
-> O primeiro WAF Inteligente e Sistema de Defesa de Borda para **IoT Crítico** e **Sistemas Veiculares**.
-> *Registered Software INPI Process: 512025006506-0.*
-
----
-
-## ⚡ A Nova Missão
-
-O Imunno System não é apenas um antivírus. É uma camada de defesa em nível de Kernel projetada para proteger a infraestrutura crítica da Internet das Coisas (IoT) com **impacto energético irrelevante (< 0.1% CPU)**.
-
-Diferente das soluções tradicionais que drenam a bateria varrendo arquivos, o Imunno utiliza **Análise de Causalidade** e **Monitoramento de Energia (RAPL)** para neutralizar ameaças sem comprometer a autonomia de veículos elétricos (EVs) ou sensores remotos.
+> **EDR (Endpoint Detection & Response) em nível de Kernel Linux** que aprende a rotina normal de cada servidor e detecta desvios comportamentais e ataques inéditos (**zero-day**) via **Machine Learning** e **Cyber Deception** — sem depender de assinaturas estáticas.
 
 ---
 
-## 🏗️ Deep Tech Architecture
+## O que este repositório é (e o que fica privado)
 
-Nossa arquitetura foi pivotada para atender as restrições extremas de hardware embarcado (Edge Computing).
+Este repositório é a **vitrine pública de arquitetura e engenharia** do **Imunno System** (software proprietário registrado no **INPI sob Nº `512025006506-0`**).
 
-### 🛡️ Core Technology: "Invisible-Edge"
-* **Eco-Throttling™:** Em vez de "matar" processos críticos (o que poderia crashar um veículo), utilizamos `cgroups` para congelar processos suspeitos ou limitar sua CPU a 1%.
-* **Pegada Mínima:** Binário estático único (< 15MB) escrito em **GoLang**, sem dependências externas.
-* **Comunicação Binária:** Substituímos JSON por **Protobuf + gRPC**, reduzindo o tráfego de rede em 10x e economizando bateria do modem 4G/NB-IoT.
-
-### 🧠 Causal Analysis Engine
-Não usamos assinaturas de vírus legadas. Rastreamos a **origem (pai)** de cada processo.
-* *Exemplo:* Se o serviço de `infotainment` do carro tentar abrir um shell reverso (`/bin/sh`), o Imunno bloqueia a ação baseado na linhagem do processo, não no conteúdo do arquivo.
+- **Público aqui:** arquitetura de alto nível, decisões de engenharia (ADRs) e [Demo Replay Interativa sanitizada](https://rodrigofreire.dev.br/imunno-demo/).
+- **Privado (core comercial):** código-fonte do agente, extrator/modelos de **Machine Learning**, Memória do Normal, datasets brutos e regras internas de decepção.
+- **Quer inspecionar código real meu em Kernel Linux?** Veja o [**SyscallCage**](https://github.com/rodrigoffreir3/syscallcage) — meu projeto **open source (MPL-2.0)** em **Rust + Aya eBPF / BPF LSM** para contenção determinística de agentes de IA.
 
 ---
 
-## 🗺️ Roadmap Estratégico v12.0
+## Por que o Imunno existe
 
-Estamos construindo a próxima geração de defesa autônoma.
+Defesas tradicionais baseadas em assinaturas falham diante de ataques **Living-off-the-Land (LotL)**, scripts ofuscados, ataques **zero-day** e agentes autônomos de IA que adaptam comandos em tempo real.
 
-### ✅ Fase 1: A Fundação (Concluído)
-- [x] **Monolito Distribuído:** Agente em Go e Collector em Python validados.
-- [x] **Performance:** Benchmark de 0.07% de uso de CPU sob ataque massivo.
-- [x] **MVP Validado:** Prova de conceito de Causalidade operacional.
+O **Imunno System** resolve esse problema em 4 camadas independentes:
 
-### 🚧 Fase 2: The Edge Pivot (Em Desenvolvimento)
-- [ ] **Cross-Compilation Factory:** Pipeline de build automatizado para ARM64 (Raspberry Pi 4, AWS Graviton), ARMv7 e MIPS.
-- [ ] **Offline-First:** Buffer circular em memória para resiliência em túneis e zonas rurais (sem perda de logs).
-- [ ] **Heartbeat Mínimo:** Telemetria UDP ultra-leve para economia de dados.
-
-### 🔋 Fase 3: Imunno Energy
-- [ ] **Monitoramento RAPL:** Leitura direta de registradores de hardware para auditoria de consumo em Miliwatts.
-- [ ] **Benchmarking Comparativo:** Relatórios automáticos de autonomia ("Com Imunno: 24h" vs "Sem Imunno: 4h").
-
-### 🐝 Fase 4: Swarm Immunity (Imunidade de Enxame)
-- [ ] **Vacina P2P (Gossip Protocol):** Dispositivos em rede local (LAN) comunicam ameaças entre si em milissegundos, sem depender da nuvem.
-- [ ] **Hardware Watchdog:** Integração direta com o chip para evitar desativação por atacantes.
+1. **Telemetria em Kernel Linux (eBPF CO-RE):** observa chamadas reais do sistema operacional (execução de processos, abertura de arquivos sensíveis, conexões de rede e redirecionamento de shell) diretamente no kernel, com linhagem de processos imune à reciclagem de PID.
+2. **Detecção Comportamental com Machine Learning:** aprende o padrão normal específico de cada servidor e identifica desvios inéditos sem precisar de assinatura prévia, mantendo padrões novos em quarentena até confirmação do operador.
+3. **Cyber Deception (Honeytokens):** iscas coerentes fora da superfície pública que transformam exploração pós-intrusão em alerta de alta confiança.
+4. **Explicabilidade com Evidência:** o painel (**Imunno Live**) traduz alertas técnicos em linguagem clara, vinculando cada afirmação ao evento original observado no kernel.
 
 ---
 
-## 🎯 Casos de Uso (Target Markets)
+## Arquitetura Geral
 
-| Setor | Aplicação | Valor Agregado |
-| :--- | :--- | :--- |
-| **🚗 Automotivo (EVs)** | Proteção de sistemas de Infotainment e CAN Bus. | Previne Ransomware sem reduzir a autonomia de rodagem (Range Anxiety). |
-| **🌾 Agro IoT** | Drones e estações meteorológicas solares. | Operação segura em áreas remotas com largura de banda limitada. |
-| **📡 ISPs & Telecom** | Roteadores (CPEs) e ONUs. | Impede a formação de Botnets (DDoS) na borda, economizando banda do provedor. |
+```mermaid
+flowchart LR
+    K["Kernel Linux (eBPF CO-RE)<br/>Processos · Arquivos · Rede"] --> A["Agente EDR (Go)<br/>Linhagem & Janelas Comportamentais"]
+    A --> ML["Behavioral Machine Learning<br/>+ Memória do Normal por Host"]
+    A --> HD["Cyber Deception<br/>Honeytokens & Contenção"]
+    ML --> C["Transporte Seguro (mTLS / gRPC)"]
+    HD --> C
+    C --> UI["Imunno Live<br/>Telemetria · Duelo · Evidências"]
+```
 
 ---
 
-## 🔌 Integration Model (OEM)
+## Origem Real dos Dados (Produção + Laboratório Ofensivo)
 
-O Imunno System é disponibilizado via licenciamento **OEM** para fabricantes de hardware ou **SaaS Enterprise** para gestão de frotas.
+Um dos maiores erros em projetos de **Detection Engineering** com ML é treinar modelos apenas com dados artificiais. No Imunno, a arquitetura e o aprendizado foram construídos com **dados reais coletados em duas frentes**:
 
-## 📞 Contato & Investidores
-Este repositório contém a documentação pública do Imunno System. O código fonte é proprietário. Para acesso ao Pitch Deck completo, demonstrações técnicas ou propostas de licenciamento:
+- **Servidores Linux reais em produção:** coletas contínuas de rotina normal em servidores web e de aplicações com tráfego e usuários reais, expondo o detector ao ruído real da internet (manutenção de sistema, picos legítimos e varreduras reais).
+- **Laboratório Ofensivo Controlado (Coliseu):** ambiente isolado onde cenários do **MITRE ATT&CK / Atomic Red Team** e modelos comerciais de IA executam cadeias ofensivas reais contra alvos Linux controlados, com validação anti-*data leakage* e controle de integridade.
 
-Email: contato@imunnosystem.com
+> **Compromisso Zero Trust:** nenhum dado real de produção, IP, credencial, chave ou log bruto é publicado neste repositório ou na demo online. Todo conteúdo público é anonimizado e auditado antes do deploy.
 
-Rodrigo Freire: Founder & Lead Engineer
+---
 
-© 2026 Imunno System. All systems operational.
+## Decisões de Engenharia (ADRs)
 
-```go
-// Exemplo de integração do Agente (Conceitual)
-func main() {
-    agent := imunno.NewAgent(imunno.Config{
-        Mode:        imunno.ModeEcoThrottling, // Congela ameaças para salvar bateria
-        MaxCPULoad:  0.1,                      // Target < 0.1%
-        NetworkMode: imunno.OfflineFirst,      // Resiliência a falhas de conexão
-    })
+Leituras curtas (2 minutos cada) documentando os principais desafios técnicos resolvidos no projeto:
 
-    agent.StartProtection() // Inicia eBPF hooks e auditd listeners
-}
+- [ADR-001 · Telemetria em Kernel Linux (eBPF) e Linhagem de Processos](docs/adr/001-kernel-ebpf-process-lineage.md)
+- [ADR-002 · Machine Learning Comportamental, Zero-Day e Quarentena](docs/adr/002-behavioral-ml-and-normal-memory.md)
+- [ADR-003 · Dados de Produção Real vs. Laboratório Ofensivo (Anti-Leakage)](docs/adr/003-real-production-and-adversarial-lab.md)
+
+---
+
+## Competências Demonstradas
+
+`EDR` · `Detection Engineering` · `Linux Kernel` · `eBPF / BPF LSM` · `Behavioral Machine Learning` · `Zero-Day Detection` · `Cyber Deception` · `MITRE ATT&CK` · `AI Security` · `Zero Trust` · `Go` · `C` · `Rust` · `mTLS / gRPC`
+
+---
+
+## Contato Técnico
+
+- **Autor:** Rodrigo Freire — Cibersegurança, Kernel Linux (eBPF) e Segurança de IA
+- **Portfólio & Pesquisas:** [rodrigofreire.dev.br](https://rodrigofreire.dev.br)
+- **Demo Interativa:** [rodrigofreire.dev.br/imunno-demo](https://rodrigofreire.dev.br/imunno-demo/)
+- **Open Source (Kernel):** [github.com/rodrigoffreir3/syscallcage](https://github.com/rodrigoffreir3/syscallcage)
+- **E-mail:** `contato@imunnosystem.com`

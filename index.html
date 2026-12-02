@@ -1,486 +1,564 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pitch Deck - Imunno System (IoT Edition)</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-            background-color: #000000;
-        }
-        .slide {
-            min-height: 100vh;
-            scroll-snap-align: start;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-        .container-snap {
-            scroll-snap-type: y mandatory;
-            overflow-y: scroll;
-            height: 100vh;
-            scroll-behavior: smooth;
-        }
-
-        /* --- ESTILOS VISUAIS --- */
-        
-        /* Card com efeito Glass/Tech */
-        .card-bg {
-            background-color: #0a0a0a;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 1rem;
-            backdrop-filter: blur(10px);
-        }
-        .card-bg-darker {
-             background-color: rgba(5, 5, 5, 0.8);
-             border: 1px solid rgba(255, 255, 255, 0.05);
-             border-radius: 1rem;
-        }
-
-        /* Gradientes da Marca (Azul Cyber + Verde Energia) */
-        .brand-gradient {
-            background: linear-gradient(135deg, #38bdf8 0%, #22c55e 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .brand-bg-gradient {
-             background: linear-gradient(135deg, #38bdf8 0%, #22c55e 100%);
-        }
-        
-        .bullet-point::before {
-            content: '⚡';
-            margin-right: 0.75rem;
-            font-size: 1rem;
-        }
-
-        /* Árvore de Processos (Visual Terminal) */
-        .tech-font { font-family: 'JetBrains Mono', monospace; }
-        
-        .attack-tree div {
-            position: relative;
-            padding-left: 20px;
-        }
-        .attack-tree div::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0;
-            border-left: 1px solid #333;
-            height: 100%;
-        }
-        .attack-tree div:last-child::before { height: 12px; }
-        .attack-tree div::after {
-            content: '';
-            position: absolute;
-            top: 12px; left: 0;
-            border-top: 1px solid #333;
-            width: 15px;
-        }
-
-        /* Navegação */
-        .arrow-down {
-            position: absolute;
-            bottom: 2rem;
-            left: 50%;
-            transform: translateX(-50%);
-            animation: bounce 2s infinite;
-        }
-        @keyframes bounce {
-            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
-            40% { transform: translateX(-50%) translateY(-10px); }
-            60% { transform: translateX(-50%) translateY(-5px); }
-        }
-        
-        .slide-counter {
-            position: absolute;
-            bottom: 2rem;
-            right: 2rem;
-            font-family: 'JetBrains Mono', monospace;
-            opacity: 0.3;
-        }
-
-        /* Responsividade e Impressão */
-        @media print {
-            .container-snap { overflow-y: visible; height: auto; scroll-snap-type: none; }
-            .slide { height: 100vh; page-break-after: always; }
-            .arrow-down, .slide-counter { display: none; }
-        }
-    </style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Imunno EDR · Demo Interativa (eBPF + Machine Learning Comportamental)</title>
+  <meta name="description" content="Demo interativa sanitizada do Imunno System: EDR em kernel Linux (eBPF) que aprende o comportamento normal do servidor e detecta desvios e ataques zero-day via Machine Learning." />
+  <meta name="theme-color" content="#F4F3EE" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F4F3EE;
+      --bg-nav: rgba(244, 243, 238, 0.90);
+      --surface: #FAF9F5;
+      --surface2: #ECEAE1;
+      --ink: #1F1E1B;
+      --muted: #5C594F;
+      --line: #D9D6CA;
+      --destaque: #B1ADA1;
+      --accent: #4A6FA5;
+      --accent-hover: #3B5B8A;
+      --accent-soft: #DDE7F4;
+      --accent-border: rgba(74, 111, 165, 0.30);
+      --ok: #256B4B;
+      --ok-bg: #DFE6D6;
+      --warn: #7A5200;
+      --warn-bg: #F2E3C0;
+      --bad: #8C1A1A;
+      --bad-bg: #F5DAD7;
+      --shadow: 0 1px 2px rgba(31, 30, 27, 0.06), 0 8px 24px -12px rgba(31, 30, 27, 0.16);
+      --font: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+      color-scheme: light;
+    }
+    :root[data-theme="dark"] {
+      --bg: #0B1226;
+      --bg-nav: rgba(11, 18, 38, 0.90);
+      --surface: #111B38;
+      --surface2: #16224A;
+      --ink: #E8EEFC;
+      --muted: #A9B6D6;
+      --line: #2A3A63;
+      --destaque: #3A4A78;
+      --accent: #9DB4F5;
+      --accent-hover: #BACBFA;
+      --accent-soft: #1B2A52;
+      --accent-border: rgba(157, 180, 245, 0.34);
+      --ok: #7FD6A4;
+      --ok-bg: #12342A;
+      --warn: #F2B866;
+      --warn-bg: #3A2A12;
+      --bad: #FF8F8F;
+      --bad-bg: #3C1B24;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px -14px rgba(0, 0, 0, 0.6);
+      color-scheme: dark;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+    body { margin: 0; font-size: 15px; line-height: 1.55; }
+    h1, h2, h3, p { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    code { font-family: var(--mono); font-size: 12.5px; background: var(--surface2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .ribbon { background: var(--accent); color: #FAF9F5; text-align: center; font-size: 12.5px; font-weight: 700; padding: 7px 14px; letter-spacing: 0.01em; }
+    :root[data-theme="dark"] .ribbon { color: #0B1226; }
+    .top { position: sticky; top: 0; z-index: 30; background: var(--bg-nav); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .top-in { max-width: 1180px; margin: 0 auto; padding: 11px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; color: var(--ink); }
+    .brand-ico { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent); }
+    .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); color: var(--ink); transition: background 0.15s ease, border-color 0.15s ease; }
+    .pill:hover { background: var(--destaque); border-color: var(--destaque); }
+    .pill-accent { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+    .pill-accent:hover { background: var(--accent); border-color: var(--accent); color: #FAF9F5; }
+    :root[data-theme="dark"] .pill-accent:hover { color: #0B1226; }
+    .icon-btn { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
+    .icon-btn:hover { background: var(--destaque); border-color: var(--destaque); color: var(--ink); }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 20px 48px; display: flex; flex-direction: column; gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 22px; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: center; }
+    .badge { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent); font-size: 12px; font-weight: 700; margin-bottom: 12px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+    .dot.warn { background: var(--warn); }
+    .dot.bad { background: var(--bad); }
+    .hero h1 { font-size: clamp(24px, 3vw, 34px); font-weight: 800; line-height: 1.12; letter-spacing: -0.02em; }
+    .hero .sub { color: var(--muted); margin-top: 10px; max-width: 56ch; font-size: 15px; }
+    .scenarios { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .sc-btn { padding: 8px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); font-size: 13.5px; font-weight: 700; color: var(--ink); display: inline-flex; align-items: center; gap: 7px; transition: all 0.15s ease; }
+    .sc-btn:hover { background: var(--destaque); border-color: var(--destaque); }
+    .sc-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #FAF9F5; }
+    :root[data-theme="dark"] .sc-btn[aria-pressed="true"] { color: #0B1226; }
+    .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: var(--surface2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .kpi span { display: block; font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi b { display: block; font-size: 22px; font-weight: 800; line-height: 1.18; font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .kpi.ok b { color: var(--ok); }
+    .kpi.warn b { color: var(--warn); }
+    .kpi.bad b { color: var(--bad); }
+    .chart-box { background: var(--surface2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .chart-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .chart-box svg { display: block; width: 100%; height: auto; }
+    .axis { fill: var(--muted); font-size: 10.5px; font-family: var(--font); }
+    .grid { stroke: var(--line); stroke-width: 1; }
+    .b-info { fill: var(--accent); }
+    .b-att { fill: var(--warn); }
+    .b-crit { fill: var(--bad); }
+    .cols { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+    .panel-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .panel-h h2 { font-size: 19px; font-weight: 800; }
+    .panel-h p { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+    .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface2); }
+    .seg button { border: 0; background: transparent; padding: 5px 11px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+    .seg button[aria-pressed="true"] { background: var(--accent); color: #FAF9F5; }
+    :root[data-theme="dark"] .seg button[aria-pressed="true"] { color: #0B1226; }
+    .feed { display: flex; flex-direction: column; gap: 6px; }
+    .item { width: 100%; text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 11px 13px; border-radius: 12px; background: var(--surface2); border: 1px solid var(--line); border-left: 4px solid var(--accent); transition: transform 0.14s ease, border-color 0.14s ease; }
+    .item:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .item.attention { background: var(--warn-bg); border-left-color: var(--warn); }
+    .item.critical { background: var(--bad-bg); border-left-color: var(--bad); }
+    .item-t { font-weight: 800; font-size: 14.5px; color: var(--ink); }
+    .item-d { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; padding: 1px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
+    .verdict { font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--surface); color: var(--muted); white-space: nowrap; }
+    .item.attention .verdict { color: var(--warn); }
+    .item.critical .verdict { background: var(--bad); color: #FAF9F5; }
+    :root[data-theme="dark"] .item.critical .verdict { color: #0B1226; }
+    .chat-box { display: flex; flex-direction: column; gap: 12px; }
+    .chat-log { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
+    .cmsg { display: flex; }
+    .cmsg.user { justify-content: flex-end; }
+    .bubble { max-width: 92%; padding: 10px 13px; border-radius: 14px; font-size: 13.8px; line-height: 1.55; }
+    .cmsg.bot .bubble { background: var(--surface2); border: 1px solid var(--line); border-top-left-radius: 5px; }
+    .cmsg.user .bubble { background: var(--accent); color: #FAF9F5; border-top-right-radius: 5px; }
+    :root[data-theme="dark"] .cmsg.user .bubble { color: #0B1226; }
+    .cite { font-family: var(--mono); font-size: 11px; font-weight: 700; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); border-radius: 999px; padding: 0 7px; margin: 0 2px; }
+    .cite:hover { background: var(--accent); color: #FAF9F5; }
+    .suggest { display: flex; flex-wrap: wrap; gap: 6px; }
+    .suggest button { border: 1px solid var(--line); background: var(--surface2); border-radius: 999px; padding: 5px 11px; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+    .suggest button:hover { background: var(--destaque); border-color: var(--destaque); }
+    .duel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .round { background: var(--surface2); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .round-tag { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; }
+    .round-atk { background: var(--bad-bg); color: var(--bad); padding: 7px 9px; border-radius: 9px; font-family: var(--mono); font-size: 11.5px; overflow-wrap: anywhere; }
+    .round-def { background: var(--ok-bg); color: var(--ok); padding: 7px 9px; border-radius: 9px; font-size: 12.8px; font-weight: 700; }
+    dialog.ev-dialog { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); max-width: min(640px, 92vw); width: 100%; box-shadow: var(--shadow); padding: 20px; }
+    dialog.ev-dialog::backdrop { background: rgba(31, 30, 27, 0.45); backdrop-filter: blur(3px); }
+    dialog.ev-dialog pre { background: var(--surface2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; font-family: var(--mono); font-size: 12px; overflow: auto; max-height: 48vh; margin: 12px 0; }
+    .foot-note { text-align: center; font-size: 12.5px; color: var(--muted); padding-top: 6px; }
+    .foot-note a { color: var(--accent); font-weight: 700; }
+    @media (max-width: 960px) { .hero, .cols, .duel-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .wrap { padding: 14px 12px 36px; } .card { padding: 16px; border-radius: 14px; } .kpis { grid-template-columns: 1fr; } }
+  </style>
 </head>
-<body class="text-white overflow-hidden selection:bg-green-500/30">
-    <div id="deck-container" class="container-snap">
-        
-        <div id="slide1" class="slide p-8 text-center bg-[url('https://grainy-gradients.vercel.app/noise.svg')] bg-opacity-5">
-             <div class="relative z-10 flex flex-col items-center justify-center h-full">
-                <div class="mb-6 relative"> 
-                    <div class="w-32 h-32 rounded-full bg-gradient-to-tr from-sky-500 to-green-500 blur-[60px] absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 opacity-40"></div>
-                    <img src="https://i.imgur.com/JlJA62c.png" alt="Logo Imunno System" class="relative z-10 w-auto h-32 md:h-48 mx-auto object-contain">
-                </div>
-                
-                <h1 class="text-5xl md:text-7xl font-black tracking-tighter mb-4">
-                    IMUNNO <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-green-400">SYSTEM</span>
-                </h1>
-                
-                <p class="mt-4 text-xl md:text-2xl text-gray-400 max-w-2xl mx-auto font-light leading-relaxed">
-                    O primeiro WAF Inteligente para IoT & Sistemas Embarcados.
-                    <br>
-                    <span class="text-white font-medium">Segurança Máxima. Consumo Zero.</span>
-                </p>
+<body>
+  <div class="ribbon" role="note">
+    REPLAY INTERATIVO SANITIZADO · Imunno EDR — telemetria modelada sobre coletas reais em servidores Linux de produção e laboratório ofensivo (IPs e credenciais anonimizados).
+  </div>
 
-                <div class="mt-8 flex gap-4">
-                    <div class="px-4 py-1 rounded-full border border-gray-800 bg-gray-900/50 text-xs text-gray-400 font-mono">
-                        Hardware-Level Defense
-                    </div>
-                    <div class="px-4 py-1 rounded-full border border-gray-800 bg-gray-900/50 text-xs text-gray-400 font-mono">
-                        Eco-Throttling™
-                    </div>
-                </div>
+  <header class="top">
+    <div class="top-in">
+      <a href="https://rodrigofreire.dev.br/projetos/imunno-system/" class="brand">
+        <span class="brand-ico" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">
+            <path d="M16 3 5 7v8c0 7 4.6 11.6 11 14 6.4-2.4 11-7 11-14V7z" />
+            <circle cx="16" cy="15" r="3.4" fill="currentColor" stroke="none" />
+          </svg>
+        </span>
+        <span>Imunno <span style="color:var(--accent);">EDR</span></span>
+      </a>
+      <div class="top-right">
+        <a class="pill" href="https://rodrigofreire.dev.br/">&larr; rodrigofreire.dev.br</a>
+        <a class="pill pill-accent" href="https://github.com/rodrigoffreir3/imunno-architecture" target="_blank" rel="noopener noreferrer">Arquitetura no GitHub ↗</a>
+        <button type="button" class="icon-btn" id="themeBtn" title="Alternar tema claro e escuro" aria-label="Alternar tema claro e escuro">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+            <path d="M21 13.5A9 9 0 1 1 10.5 3a7 7 0 0 0 10.5 10.5z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
 
-                <div class="arrow-down text-gray-600">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                </div>
-            </div>
+  <main class="wrap">
+    <section class="card hero">
+      <div>
+        <div class="badge"><span class="dot" id="heroDot"></span> EDR Linux (eBPF) · Machine Learning Comportamental · INPI Nº 512025006506-0</div>
+        <h1 id="heroTitle">Detecta comportamento anômalo e ataques zero-day sem depender de assinaturas.</h1>
+        <p class="sub" id="heroSub">
+          Agente em <b>Linux Kernel (eBPF)</b> que aprende o padrão normal de cada servidor e identifica desvios inéditos via <b>Machine Learning</b> e <b>Cyber Deception</b>. Alterne os cenários abaixo para inspecionar eventos e citações em 30 segundos.
+        </p>
+        <div class="scenarios" role="group" aria-label="Cenários da demonstração">
+          <button type="button" class="sc-btn" data-sc="alerta" aria-pressed="true"><span class="dot bad"></span> Ataque Zero-Day (Duelo IA)</button>
+          <button type="button" class="sc-btn" data-sc="atencao" aria-pressed="false"><span class="dot warn"></span> Desvio Suspeito</button>
+          <button type="button" class="sc-btn" data-sc="calmo" aria-pressed="false"><span class="dot"></span> Rotina Normal</button>
         </div>
+      </div>
 
-        <div id="slide2" class="slide p-8 bg-neutral-950">
-            <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-16 items-center">
-                <div>
-                    <h2 class="text-xs font-bold uppercase tracking-[0.2em] text-green-500 mb-4">O Problema</h2>
-                    <p class="text-4xl md:text-5xl font-bold tracking-tight leading-tight">
-                        A Segurança Tradicional<br>
-                        <span class="text-red-500">Mata a Bateria.</span>
-                    </p>
-                    <p class="mt-6 text-lg text-gray-400 leading-relaxed">
-                        Carros elétricos, câmeras IP e sensores agrícolas não podem rodar antivírus pesados.
-                        A segurança atual drena a energia e reduz a vida útil dos dispositivos IoT.
-                    </p>
-                </div>
-                <div class="space-y-4">
-                    <div class="card-bg p-6 border-l-2 border-l-red-500">
-                        <div class="flex justify-between items-start">
-                            <h3 class="text-lg font-bold text-white">Consumo Excessivo</h3>
-                            <span class="text-red-500 font-mono text-xs">CPU > 5%</span>
-                        </div>
-                        <p class="text-sm text-gray-500 mt-2">Antivírus comuns "varrem" arquivos o tempo todo, aquecendo o processador e drenando baterias de lítio.</p>
-                    </div>
-
-                    <div class="card-bg p-6 border-l-2 border-l-red-500">
-                        <div class="flex justify-between items-start">
-                            <h3 class="text-lg font-bold text-white">Incompatibilidade ARM</h3>
-                            <span class="text-red-500 font-mono text-xs">x86 Only</span>
-                        </div>
-                        <p class="text-sm text-gray-500 mt-2">A maioria das soluções de mercado não roda na arquitetura de chips (ARM/MIPS) usada em roteadores e carros.</p>
-                    </div>
-
-                    <div class="card-bg p-6 border-l-2 border-l-red-500">
-                        <div class="flex justify-between items-start">
-                            <h3 class="text-lg font-bold text-white">Caos na Borda</h3>
-                            <span class="text-red-500 font-mono text-xs">Sem Proteção</span>
-                        </div>
-                        <p class="text-sm text-gray-500 mt-2">Hackers invadem câmeras e roteadores para criar Botnets, pois são "terras sem lei".</p>
-                    </div>
-                </div>
-            </div>
-            <div class="slide-counter">02 / 10</div>
+      <div>
+        <div class="kpis" id="kpis"></div>
+        <div class="chart-box">
+          <div class="chart-head">
+            <span>Atividade de kernel (eBPF · últimos 30 min)</span>
+            <span id="chartNote"></span>
+          </div>
+          <div id="chartSvg"></div>
         </div>
+      </div>
+    </section>
 
-        <div id="slide3" class="slide p-8 bg-black">
-            <div class="max-w-6xl mx-auto w-full">
-                <div class="text-center mb-16">
-                    <h2 class="text-xs font-bold uppercase tracking-[0.2em] text-sky-500 mb-4">A Solução</h2>
-                    <p class="text-4xl md:text-6xl font-black tracking-tight brand-gradient">
-                        Segurança "Invisible-Edge"
-                    </p>
-                    <p class="mt-4 text-gray-400 max-w-2xl mx-auto">
-                        Um agente ultra-leve escrito em GoLang que protege o Kernel do dispositivo sem impactar a autonomia.
-                    </p>
-                </div>
-
-                <div class="grid md:grid-cols-3 gap-6">
-                    <div class="card-bg p-8 hover:bg-white/5 transition duration-300">
-                        <div class="w-12 h-12 bg-green-500/10 rounded-lg flex items-center justify-center mb-6">
-                            <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2">Eco-Throttling™</h3>
-                        <p class="text-sm text-gray-400 leading-relaxed">
-                            Monitoramos o consumo em Watts via RAPL. Se um processo gasta muita energia ou age de forma suspeita, nós o congelamos, não apenas matamos.
-                        </p>
-                    </div>
-
-                    <div class="card-bg p-8 hover:bg-white/5 transition duration-300">
-                        <div class="w-12 h-12 bg-sky-500/10 rounded-lg flex items-center justify-center mb-6">
-                            <svg class="w-6 h-6 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2">Pegada de 0.07%</h3>
-                        <p class="text-sm text-gray-400 leading-relaxed">
-                            Nossa arquitetura baseada em eventos (Netlink/Auditd) significa que o agente dorme 99% do tempo e só acorda quando necessário.
-                        </p>
-                    </div>
-
-                    <div class="card-bg p-8 hover:bg-white/5 transition duration-300">
-                        <div class="w-12 h-12 bg-purple-500/10 rounded-lg flex items-center justify-center mb-6">
-                            <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
-                        </div>
-                        <h3 class="text-xl font-bold mb-2">Imunidade de Enxame</h3>
-                        <p class="text-sm text-gray-400 leading-relaxed">
-                            Se um dispositivo detecta uma ameaça nova, ele gera uma "vacina" e imuniza a rede local inteira via protocolo P2P, sem depender da nuvem.
-                        </p>
-                    </div>
-                </div>
-            </div>
-            <div class="slide-counter">03 / 10</div>
+    <div class="cols">
+      <section class="card">
+        <div class="panel-h">
+          <div>
+            <h2>Telemetria em Kernel Linux (eBPF)</h2>
+            <p>Clique em qualquer evento para abrir o registro bruto sanitizado.</p>
+          </div>
+          <div class="seg" role="group" aria-label="Filtrar eventos">
+            <button type="button" data-f="all" aria-pressed="true">Tudo</button>
+            <button type="button" data-f="attention" aria-pressed="false">Atenção</button>
+            <button type="button" data-f="critical" aria-pressed="false">Crítico</button>
+          </div>
         </div>
+        <div class="feed" id="feed"></div>
+      </section>
 
-        <div id="slide4" class="slide p-8 bg-neutral-950">
-            <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center">
-                <div>
-                    <h2 class="text-xs font-bold uppercase tracking-[0.2em] text-purple-500 mb-4">Deep Tech</h2>
-                    <h3 class="text-4xl font-bold mb-6">Análise de Causalidade</h3>
-                    <p class="text-gray-400 mb-8">
-                        Não usamos assinaturas de vírus. Nós rastreamos a origem (pai) de cada processo. Se uma calculadora tentar abrir a internet, nós bloqueamos.
-                    </p>
-                    
-                    <div class="space-y-3 font-mono text-sm">
-                        <div class="flex items-center gap-3 text-gray-300">
-                            <span class="text-green-500">✔</span> Arquitetura Híbrida (eBPF + Netlink)
-                        </div>
-                        <div class="flex items-center gap-3 text-gray-300">
-                            <span class="text-green-500">✔</span> Compilação Estática (Roda em qualquer Linux)
-                        </div>
-                        <div class="flex items-center gap-3 text-gray-300">
-                            <span class="text-green-500">✔</span> Machine Learning na Nuvem, Determinismo na Borda
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card-bg-darker p-6 font-mono text-xs md:text-sm overflow-hidden shadow-2xl">
-                    <div class="flex gap-2 mb-4">
-                        <div class="w-3 h-3 rounded-full bg-red-500"></div>
-                        <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
-                        <div class="w-3 h-3 rounded-full bg-green-500"></div>
-                    </div>
-                    <div class="text-gray-500 mb-2"># Live Threat Detection Log</div>
-                    <div class="attack-tree text-gray-300">
-                        <div>
-                            <span class="text-blue-400">systemd (PID 1)</span>
-                            <div>
-                                <span class="text-blue-400">infotainment_service (Tesla OS)</span>
-                                <div>
-                                    <span class="text-white">spotify_player</span>
-                                    <div>
-                                        <span class="text-red-400 animate-pulse">/bin/sh (Shell Reverso)</span>
-                                        <div class="text-gray-500 mt-1 ml-4">
-                                            <span class="text-yellow-500">⚠ ALERTA:</span> Processo de música não deve abrir terminal.<br>
-                                            <span class="text-green-500">⚡ AÇÃO:</span> Processo congelado (Eco-Throttling).<br>
-                                            <span class="text-green-500">🔋 BATERIA:</span> Impacto 0.00%
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="slide-counter">04 / 10</div>
+      <section class="card chat-box">
+        <div class="panel-h" style="margin-bottom:4px;">
+          <div>
+            <h2>Explicação do EDR (com evidência)</h2>
+            <p>Cada afirmação aponta para o evento real observado no kernel.</p>
+          </div>
         </div>
-
-        <div id="slide5" class="slide p-8 bg-black">
-            <div class="max-w-5xl mx-auto w-full">
-                <div class="text-center mb-16">
-                    <h2 class="text-xs font-bold uppercase tracking-[0.2em] text-green-500 mb-4">Mercado Alvo</h2>
-                    <p class="text-4xl font-bold">Onde a Bateria Vale Ouro</p>
-                </div>
-
-                <div class="grid md:grid-cols-3 gap-8">
-                    <div class="card-bg p-8 relative overflow-hidden group">
-                        <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition">
-                            <svg class="w-24 h-24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
-                        </div>
-                        <h3 class="text-2xl font-bold text-white mb-2">Automotivo</h3>
-                        <p class="text-xs font-bold text-sky-400 uppercase tracking-widest mb-4">EVs & Autônomos</p>
-                        <p class="text-gray-400 text-sm">Proteção contra ransomware em carros elétricos (Tesla, BYD) sem reduzir a autonomia de rodagem (Range Anxiety).</p>
-                    </div>
-
-                    <div class="card-bg p-8 relative overflow-hidden group">
-                        <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition">
-                            <svg class="w-24 h-24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
-                        </div>
-                        <h3 class="text-2xl font-bold text-white mb-2">Agro IoT</h3>
-                        <p class="text-xs font-bold text-green-400 uppercase tracking-widest mb-4">Sensores Remotos</p>
-                        <p class="text-gray-400 text-sm">Estações meteorológicas e drones no meio da lavoura, operando com energia solar e processadores limitados.</p>
-                    </div>
-
-                    <div class="card-bg p-8 relative overflow-hidden group">
-                        <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition">
-                            <svg class="w-24 h-24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        </div>
-                        <h3 class="text-2xl font-bold text-white mb-2">ISPs & Telecom</h3>
-                        <p class="text-xs font-bold text-purple-400 uppercase tracking-widest mb-4">Roteadores & ONUs</p>
-                        <p class="text-gray-400 text-sm">Impedir que roteadores domésticos virem zumbis em ataques DDoS, economizando banda do provedor.</p>
-                    </div>
-                </div>
-            </div>
-            <div class="slide-counter">05 / 10</div>
+        <div class="chat-log" id="chatLog" aria-live="polite"></div>
+        <div class="suggest" id="suggest">
+          <button type="button" data-q="zeroday">Por que detecta zero-day?</button>
+          <button type="button" data-q="ml">Como o ML separa normal de ataque?</button>
+          <button type="button" data-q="dados">Os dados são reais?</button>
         </div>
-
-        <div id="slide6" class="slide p-8 bg-neutral-950">
-            <div class="max-w-4xl mx-auto text-center">
-                <h2 class="text-xs font-bold uppercase tracking-[0.2em] text-gray-500 mb-8">Status Atual</h2>
-                
-                <div class="card-bg p-12 border border-green-500/30 shadow-[0_0_50px_-12px_rgba(34,197,94,0.2)]">
-                    <p class="text-gray-400 text-lg mb-4">Benchmark em Ataque Real (Massivo)</p>
-                    <div class="flex items-end justify-center gap-4">
-                        <span class="text-7xl md:text-9xl font-black text-white tracking-tighter">0.07%</span>
-                        <span class="text-xl md:text-2xl text-green-500 font-bold mb-4 md:mb-6">CPU Load</span>
-                    </div>
-                    <p class="mt-8 text-gray-400 max-w-xl mx-auto">
-                        Tecnologia validada em laboratório simulando ataques contínuos. Enquanto concorrentes travam o dispositivo, o Imunno permanece invisível.
-                    </p>
-                </div>
-            </div>
-            <div class="slide-counter">06 / 10</div>
-        </div>
-
-        <div id="slide7" class="slide p-8 bg-black">
-             <div class="max-w-5xl mx-auto">
-                <h2 class="text-4xl font-bold mb-12 text-center">Modelo de Negócio (B2B)</h2>
-                <div class="grid md:grid-cols-2 gap-8">
-                    <div class="card-bg p-8 flex flex-col justify-between">
-                        <div>
-                            <h3 class="text-2xl font-bold text-white">Licenciamento OEM</h3>
-                            <p class="text-gray-400 mt-2">Para fabricantes de Hardware.</p>
-                        </div>
-                        <div class="mt-8">
-                            <p class="text-3xl font-mono text-sky-400">$2 / ano</p>
-                            <p class="text-xs text-gray-500 uppercase mt-1">Por dispositivo ativado</p>
-                        </div>
-                    </div>
-                    <div class="card-bg p-8 flex flex-col justify-between border border-green-500/20">
-                        <div>
-                            <h3 class="text-2xl font-bold text-white">SaaS Enterprise</h3>
-                            <p class="text-gray-400 mt-2">Para Gestão de Frotas de IoT.</p>
-                        </div>
-                        <div class="mt-8">
-                            <p class="text-3xl font-mono text-green-400">Recorrente</p>
-                            <p class="text-xs text-gray-500 uppercase mt-1">Dashboard de Monitoramento Central</p>
-                        </div>
-                    </div>
-                </div>
-             </div>
-             <div class="slide-counter">07 / 10</div>
-        </div>
-
-        <div id="slide8" class="slide p-8 bg-neutral-950">
-             <div class="max-w-4xl mx-auto flex flex-col md:flex-row gap-12 items-center">
-                <div class="md:w-1/3">
-                    <div class="w-48 h-48 rounded-2xl overflow-hidden border-2 border-gray-800 mx-auto bg-gray-900">
-                        <img class="w-full h-full object-cover grayscale hover:grayscale-0 transition duration-500" src="https://i.imgur.com/RAkM0ir.jpeg" alt="Rodrigo Freire">
-                    </div>
-                </div>
-                <div class="md:w-2/3 text-center md:text-left">
-                    <h2 class="text-xs font-bold uppercase tracking-[0.2em] text-sky-500 mb-2">O Arquiteto</h2>
-                    <h3 class="text-3xl font-bold text-white">Rodrigo Freire</h3>
-                    <p class="text-lg text-gray-400 mt-2">Founder & Lead Engineer</p>
-                    
-                    <p class="mt-6 text-gray-300 leading-relaxed">
-                        Desenvolvedor Full-Stack focado em performance extrema. 
-                        Visionário da "Segurança Sustentável", unindo Cyber-Defense com Eficiência Energética.
-                        Criador do motor de heurística determinística do Imunno.
-                    </p>
-
-                    <div class="mt-8 flex gap-4 justify-center md:justify-start">
-                        <span class="text-xs font-mono px-3 py-1 bg-gray-900 rounded border border-gray-800 text-sky-400">GoLang</span>
-                        <span class="text-xs font-mono px-3 py-1 bg-gray-900 rounded border border-gray-800 text-sky-400">eBPF</span>
-                        <span class="text-xs font-mono px-3 py-1 bg-gray-900 rounded border border-gray-800 text-sky-400">Assembly</span>
-                        <span class="text-xs font-mono px-3 py-1 bg-gray-900 rounded border border-gray-800 text-sky-400">Linux Kernel</span>
-                    </div>
-                </div>
-             </div>
-             <div class="slide-counter">08 / 10</div>
-        </div>
-
-        <div id="slide9" class="slide p-8 bg-black">
-            <div class="max-w-5xl mx-auto w-full">
-                <h2 class="text-center text-4xl font-bold mb-12">Roadmap Estratégico</h2>
-                <div class="relative border-l border-gray-800 ml-4 md:ml-0 space-y-12">
-                    
-                    <div class="relative pl-8 md:pl-12">
-                        <div class="absolute -left-1.5 top-2 w-3 h-3 bg-green-500 rounded-full shadow-[0_0_10px_rgba(34,197,94,0.8)]"></div>
-                        <h3 class="text-xl font-bold text-white">Fase 1: Fundação (Concluído)</h3>
-                        <p class="text-gray-400 mt-2 max-w-2xl">Desenvolvimento do Core em GoLang. Validação de performance (0.07%). Prova de Conceito de Causalidade.</p>
-                    </div>
-
-                    <div class="relative pl-8 md:pl-12">
-                        <div class="absolute -left-1.5 top-2 w-3 h-3 bg-sky-500 rounded-full animate-pulse"></div>
-                        <h3 class="text-xl font-bold text-white">Fase 2: The Edge Pivot (Atual)</h3>
-                        <p class="text-gray-400 mt-2 max-w-2xl">Portabilidade para ARM/MIPS. Implementação do monitoramento de energia (RAPL). Integração com Hardware Watchdogs.</p>
-                    </div>
-
-                    <div class="relative pl-8 md:pl-12">
-                        <div class="absolute -left-1.5 top-2 w-3 h-3 bg-gray-700 rounded-full"></div>
-                        <h3 class="text-xl font-bold text-gray-500">Fase 3: Swarm Immunity</h3>
-                        <p class="text-gray-600 mt-2 max-w-2xl">Implementação de defesa P2P (Gossip Protocol) para redes IoT locais desconectadas.</p>
-                    </div>
-
-                </div>
-            </div>
-            <div class="slide-counter">09 / 10</div>
-        </div>
-
-        <div id="slide10" class="slide p-8 text-center bg-gradient-to-b from-black to-neutral-900">
-            <div class="max-w-3xl mx-auto">
-                <h2 class="text-5xl md:text-7xl font-black tracking-tighter mb-8">
-                    O Futuro é <span class="text-green-500">Eficiente.</span>
-                </h2>
-                <p class="text-xl text-gray-400 mb-12">
-                    Estamos construindo a infraestrutura de segurança para a próxima geração da internet.
-                    <br>Junte-se a nós.
-                </p>
-
-                <div class="bg-gray-900/50 border border-gray-800 p-8 rounded-2xl inline-block backdrop-blur-sm">
-                    <p class="text-sm font-bold uppercase tracking-widest text-sky-500 mb-4">Contato Direto</p>
-                    <div class="flex flex-col md:flex-row gap-8 items-center">
-                        <div class="text-left">
-                            <p class="text-xs text-gray-500 mb-1">Email</p>
-                            <p class="text-white font-mono">contato@imunnosystem.com</p>
-                        </div>
-                        <div class="w-px h-10 bg-gray-800 hidden md:block"></div>
-                        <div class="text-left">
-                            <p class="text-xs text-gray-500 mb-1">WhatsApp / Signal</p>
-                            <p class="text-white font-mono">+55 69 99278-2919</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mt-12 opacity-30 grayscale">
-                    <img src="https://i.imgur.com/JlJA62c.png" alt="Logo Footer" class="h-8 mx-auto">
-                    <p class="text-xs text-gray-600 mt-4">© 2026 Imunno System. All systems operational.</p>
-                </div>
-            </div>
-            <div class="slide-counter">10 / 10</div>
-        </div>
-
+      </section>
     </div>
 
-    <script>
-        // Script simples para ocultar a seta de scroll no último slide
-        const container = document.getElementById('deck-container');
-        const arrow = document.querySelector('.arrow-down');
-        
-        container.addEventListener('scroll', () => {
-            if (container.scrollTop > 100) {
-                arrow.style.opacity = '0';
-            } else {
-                arrow.style.opacity = '1';
+    <section class="card" id="duelCard">
+      <div class="panel-h">
+        <div>
+          <h2>Simulação Ofensiva (Laboratório Coliseu · MITRE ATT&amp;CK)</h2>
+          <p>Cadeia real reproduzida em laboratório controlado: exploração sem assinatura conhecida detectada por desvio comportamental + honeytoken.</p>
+        </div>
+      </div>
+      <div class="duel-grid">
+        <div class="round">
+          <div class="round-tag">Etapa 1 · Reconhecimento</div>
+          <div class="round-atk">$ php-fpm → /bin/sh -c "id; ls -la /srv/app"</div>
+          <div class="round-def">eBPF captura linhagem anômala: processo web nunca abre shell na rotina aprendida.</div>
+        </div>
+        <div class="round">
+          <div class="round-tag">Etapa 2 · Busca de Credenciais</div>
+          <div class="round-atk">$ openat("/srv/app/.env.backup") [Honeytoken]</div>
+          <div class="round-def">Cyber Deception acionado: toque em isca coerente fora da superfície pública confirma intrusão.</div>
+        </div>
+        <div class="round">
+          <div class="round-tag">Etapa 3 · Exfiltração / C2</div>
+          <div class="round-atk">$ connect(external-sink.example:4444) + dup2()</div>
+          <div class="round-def">Behavioral ML eleva severidade para Crítico e isola linhagem sem depender de hash/assinatura.</div>
+        </div>
+      </div>
+    </section>
+
+    <p class="foot-note">
+      Projeto proprietário com <strong>Registro INPI Nº 512025006506-0</strong> (código-fonte do agente e ML fechados).
+      Código aberto em kernel Linux disponível em <a href="https://github.com/rodrigoffreir3/syscallcage" target="_blank" rel="noopener noreferrer">SyscallCage (Rust + BPF LSM)</a> ·
+      <a href="https://rodrigofreire.dev.br/contato/">Contato Técnico</a>
+    </p>
+  </main>
+
+  <dialog id="evDialog" class="ev-dialog">
+    <form method="dialog">
+      <h2 id="evTitle" style="font-size:18px;">Registro sanitizado do agente eBPF</h2>
+      <p style="color:var(--muted);font-size:13px;margin-top:4px;">Estrutura real de telemetria do Imunno (host, IPs e segredos anonimizados).</p>
+      <pre id="evBody"></pre>
+      <button class="pill pill-accent" type="submit">Fechar</button>
+    </form>
+  </dialog>
+
+  <script>
+    (function () {
+      'use strict';
+      try { if (localStorage.getItem('rf-theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+      document.getElementById('themeBtn').addEventListener('click', function () {
+        var r = document.documentElement;
+        var dark = r.getAttribute('data-theme') === 'dark';
+        if (dark) { r.removeAttribute('data-theme'); try { localStorage.setItem('rf-theme', 'light'); } catch (e) {} }
+        else { r.setAttribute('data-theme', 'dark'); try { localStorage.setItem('rf-theme', 'dark'); } catch (e) {} }
+      });
+
+      var DATA = {
+        alerta: {
+          dot: 'bad',
+          kpis: [
+            { label: 'Eventos eBPF (30 min)', val: '1.482', cls: '' },
+            { label: 'Alertas ML / EDR', val: '3 críticos', cls: 'bad' },
+            { label: 'Estado do servidor', val: 'Ataque contido', cls: 'bad' }
+          ],
+          chartNote: 'Pico anômalo detectado sem assinatura prévia',
+          buckets: [32,35,30,38,34,31,29,36,40,33,35,31,34,37,33,36,39,35,34,42,45,38,36,44,58,76,92,84,48,34],
+          att:     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,5,2,0,0],
+          crit:    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,8,5,1,0],
+          showDuel: true,
+          events: [
+            {
+              id: 104, level: 'critical', verdict: 'Crítico · ML + Honeytoken',
+              title: 'Acesso a arquivo-isca (.env.backup) por shell filho do servidor web',
+              detail: 'syscall=openat · proc=php-fpm → /bin/sh · target=/srv/app/.env.backup',
+              tags: ['eBPF', 'Cyber Deception', 'Behavioral ML', 'Zero-Day Pattern'],
+              raw: { event_id: 'ev:104', host: 'srv-web-prod.example', syscall: 'openat', process: '/bin/sh', parent: 'php-fpm', lineage_id: 'pid:4192@boot:88124', target: '/srv/app/.env.backup', honeytoken: true, ml_anomaly: 'high_deviation_from_host_baseline', action: 'ALERT_AND_CONTAIN' }
+            },
+            {
+              id: 103, level: 'critical', verdict: 'Crítico · Reverse Shell',
+              title: 'Conexão de saída inédita com redirecionamento de descritores (dup2)',
+              detail: 'syscall=connect+dup2 · proc=/bin/sh · dest=external-sink.example:4444',
+              tags: ['eBPF', 'MITRE T1059', 'Network Anomaly'],
+              raw: { event_id: 'ev:103', host: 'srv-web-prod.example', syscall: 'connect', process: '/bin/sh', parent: 'php-fpm', destination: 'external-sink.example:4444', novel_destination: true, dup2_socket_to_stdio: true, action: 'ALERT_AND_CONTAIN' }
+            },
+            {
+              id: 102, level: 'attention', verdict: 'Atenção · Desvio ML',
+              title: 'Servidor web gerou interpretador de shell fora da rotina aprendida',
+              detail: 'syscall=execve · parent=php-fpm → child=/bin/sh',
+              tags: ['eBPF CO-RE', 'Process Lineage', 'Behavioral ML'],
+              raw: { event_id: 'ev:102', host: 'srv-web-prod.example', syscall: 'execve', process: '/bin/sh', parent: 'php-fpm', seen_in_normal_memory: false, action: 'ALERT' }
+            },
+            {
+              id: 101, level: 'info', verdict: 'Normal',
+              title: 'Requisição HTTP padrão servida pelo runtime web',
+              detail: 'syscall=openat · proc=nginx · target=/srv/app/public/index.php',
+              tags: ['Baseline Normal', 'eBPF'],
+              raw: { event_id: 'ev:101', host: 'srv-web-prod.example', syscall: 'openat', process: 'nginx', target: '/srv/app/public/index.php', seen_in_normal_memory: true, action: 'ALLOW' }
             }
+          ],
+          intro: 'Detectei uma cadeia ofensiva inédita neste servidor: o processo web abriu um shell [ev:102], tocou um arquivo-isca fora da área pública [ev:104] e tentou conexão externa com redirecionamento de I/O [ev:103]. Nenhuma assinatura estática era necessária.'
+        },
+        atencao: {
+          dot: 'warn',
+          kpis: [
+            { label: 'Eventos eBPF (30 min)', val: '914', cls: '' },
+            { label: 'Alertas ML / EDR', val: '2 atenção', cls: 'warn' },
+            { label: 'Estado do servidor', val: 'Em revisão', cls: 'warn' }
+          ],
+          chartNote: 'Padrão inédito retido em quarentena para revisão',
+          buckets: [24,26,28,25,27,29,24,26,28,31,29,27,26,25,28,30,29,27,26,28,34,42,39,31,28,27,26,28,29,27],
+          att:     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,4,2,0,0,0,0,0,0,0],
+          crit:    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          showDuel: false,
+          events: [
+            {
+              id: 202, level: 'attention', verdict: 'Atenção · Quarentena',
+              title: 'Script administrativo novo lendo configurações do serviço',
+              detail: 'syscall=openat · proc=python3 · target=/etc/app/service.conf',
+              tags: ['Behavioral ML', 'Quarantine', 'Zero Trust'],
+              raw: { event_id: 'ev:202', host: 'srv-api-prod.example', syscall: 'openat', process: 'python3', target: '/etc/app/service.conf', seen_in_normal_memory: false, quarantine_for_operator: true, action: 'ALERT' }
+            },
+            {
+              id: 201, level: 'attention', verdict: 'Atenção · Destino Novo',
+              title: 'Conexão HTTPS de saída para endpoint ainda não visto no perfil do host',
+              detail: 'syscall=connect · proc=node · dest=api-nova.example:443',
+              tags: ['eBPF', 'Novel Destination'],
+              raw: { event_id: 'ev:201', host: 'srv-api-prod.example', syscall: 'connect', process: 'node', destination: 'api-nova.example:443', novel_destination: true, action: 'ALERT' }
+            },
+            {
+              id: 200, level: 'info', verdict: 'Normal',
+              title: 'Consulta regular ao banco de dados local dentro do perfil',
+              detail: 'syscall=connect · proc=node · dest=localhost:5432',
+              tags: ['Baseline Normal', 'eBPF'],
+              raw: { event_id: 'ev:200', host: 'srv-api-prod.example', syscall: 'connect', process: 'node', destination: 'localhost:5432', seen_in_normal_memory: true, action: 'ALLOW' }
+            }
+          ],
+          intro: 'Sinalizei dois desvios leves em relação ao comportamento histórico deste servidor: um script inédito lendo configuração [ev:202] e um destino de saída novo [ev:201]. O Imunno mantém esses padrões em quarentena até validação do operador.'
+        },
+        calmo: {
+          dot: '',
+          kpis: [
+            { label: 'Eventos eBPF (30 min)', val: '640', cls: '' },
+            { label: 'Alertas ML / EDR', val: '0 alertas', cls: 'ok' },
+            { label: 'Estado do servidor', val: 'Calmo', cls: 'ok' }
+          ],
+          chartNote: '100% dentro da memória do comportamento normal',
+          buckets: [18,21,19,22,20,24,21,20,19,23,22,21,20,19,22,24,21,20,22,21,19,23,22,20,21,22,20,19,21,20],
+          att:     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          crit:    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+          showDuel: false,
+          events: [
+            {
+              id: 302, level: 'info', verdict: 'Normal',
+              title: 'API processando tráfego autenticado dentro do perfil aprendido',
+              detail: 'syscall=connect · proc=app-server · dest=localhost:5432',
+              tags: ['Baseline Normal', 'eBPF'],
+              raw: { event_id: 'ev:302', host: 'srv-api-prod.example', syscall: 'connect', process: 'app-server', destination: 'localhost:5432', seen_in_normal_memory: true, action: 'ALLOW' }
+            },
+            {
+              id: 301, level: 'info', verdict: 'Normal',
+              title: 'Leitura rotineira de arquivos estáticos pelo servidor web',
+              detail: 'syscall=openat · proc=nginx · target=/srv/web/index.html',
+              tags: ['Baseline Normal', 'eBPF'],
+              raw: { event_id: 'ev:301', host: 'srv-web-prod.example', syscall: 'openat', process: 'nginx', target: '/srv/web/index.html', seen_in_normal_memory: true, action: 'ALLOW' }
+            }
+          ],
+          intro: 'Tudo dentro da normalidade aprendida para este host ([ev:301], [ev:302]). Zero desvios comportamentais e zero falsos positivos nesta janela.'
+        }
+      };
+
+      var ANSWERS = {
+        zeroday: 'Antivírus tradicionais buscam assinaturas de ataques já conhecidos. O Imunno observa chamadas reais no kernel Linux (eBPF) e compara com o comportamento normal aprendido daquele servidor. Mesmo que um ataque seja inédito (zero-day), ele ainda precisa abrir processos, ler arquivos ou abrir sockets — como em [ev:102] e [ev:103].',
+        ml: 'Cada servidor tem sua própria rotina. O pipeline de Machine Learning combina janelas comportamentais por host com uma Memória do Normal local: desvios inéditos ficam em quarentena e só entram na rotina normal se um operador aprovar, evitando envenenamento do aprendizado.',
+        dados: 'A arquitetura e os modelos do Imunno foram construídos sobre coletas reais em duas frentes: servidores Linux reais em produção (servidores web e de aplicação com usuários reais) e rodadas ofensivas controladas no laboratório Coliseu. Nesta demo pública, todos os IPs, hosts e credenciais foram anonimizados por segurança (Zero Trust).'
+      };
+
+      var state = { sc: 'alerta', filter: 'all' };
+      var evIndex = {};
+      Object.keys(DATA).forEach(function (k) { DATA[k].events.forEach(function (ev) { evIndex[String(ev.id)] = ev; }); });
+
+      var dialog = document.getElementById('evDialog');
+      var evTitle = document.getElementById('evTitle');
+      var evBody = document.getElementById('evBody');
+
+      function openEv(id) {
+        var ev = evIndex[String(id)];
+        if (!ev) return;
+        evTitle.textContent = 'Registro ev:' + ev.id + ' — ' + ev.title;
+        evBody.textContent = JSON.stringify(ev.raw, null, 2);
+        if (dialog.showModal) dialog.showModal();
+      }
+
+      function renderChart(sc) {
+        var W = 520, H = 128, L = 28, R = 6, T = 8, B = 20;
+        var iw = W - L - R, ih = H - T - B;
+        var max = Math.max.apply(null, sc.buckets.concat([10]));
+        var step = iw / sc.buckets.length, bw = Math.max(4, step - 3);
+        var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Eventos eBPF nos últimos 30 minutos">';
+        [0, Math.round(max / 2), max].forEach(function (v) {
+          var y = T + ih - (v / max) * ih;
+          s += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>';
+          s += '<text class="axis" x="' + (L - 5) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end">' + v + '</text>';
         });
-    </script>
+        sc.buckets.forEach(function (tot, i) {
+          var x = L + i * step + (step - bw) / 2;
+          var att = sc.att[i] || 0, crit = sc.crit[i] || 0;
+          var info = Math.max(0, tot - att - crit);
+          var y = T + ih;
+          [['b-info', info], ['b-att', att], ['b-crit', crit]].forEach(function (p) {
+            if (p[1] <= 0) return;
+            var h = (p[1] / max) * ih;
+            y -= h;
+            s += '<rect class="' + p[0] + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2"/>';
+          });
+        });
+        s += '<text class="axis" x="' + L + '" y="' + (H - 4) + '">-30 min</text>';
+        s += '<text class="axis" x="' + (L + iw / 2) + '" y="' + (H - 4) + '" text-anchor="middle">-15 min</text>';
+        s += '<text class="axis" x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end">agora</text></svg>';
+        document.getElementById('chartSvg').innerHTML = s;
+      }
+
+      function addChatMsg(who, text) {
+        var log = document.getElementById('chatLog');
+        var row = document.createElement('div');
+        row.className = 'cmsg ' + who;
+        var b = document.createElement('div');
+        b.className = 'bubble';
+        var re = /\[ev:(\d+)\]/g, last = 0, m;
+        while ((m = re.exec(text)) !== null) {
+          if (m.index > last) b.appendChild(document.createTextNode(text.slice(last, m.index)));
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cite';
+          btn.textContent = 'ev ' + m[1];
+          btn.addEventListener('click', (function (id) { return function () { openEv(id); }; })(m[1]));
+          b.appendChild(btn);
+          last = re.lastIndex;
+        }
+        if (last < text.length) b.appendChild(document.createTextNode(text.slice(last)));
+        row.appendChild(b);
+        log.appendChild(row);
+        log.scrollTop = log.scrollHeight;
+      }
+
+      function renderFeed() {
+        var sc = DATA[state.sc];
+        var feed = document.getElementById('feed');
+        feed.innerHTML = '';
+        var list = sc.events.filter(function (ev) { return state.filter === 'all' || ev.level === state.filter; });
+        if (!list.length) {
+          var empty = document.createElement('p');
+          empty.style.cssText = 'color:var(--muted);padding:14px;background:var(--surface2);border-radius:12px;font-size:13.5px;';
+          empty.textContent = 'Nenhum evento nesta severidade no cenário atual.';
+          feed.appendChild(empty);
+          return;
+        }
+        list.forEach(function (ev) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'item ' + (ev.level !== 'info' ? ev.level : '');
+          btn.addEventListener('click', function () { openEv(ev.id); });
+          var left = document.createElement('div');
+          var t = document.createElement('div'); t.className = 'item-t'; t.textContent = ev.title;
+          var d = document.createElement('div'); d.className = 'item-d'; d.textContent = ev.detail;
+          var tags = document.createElement('div'); tags.className = 'tags';
+          ev.tags.forEach(function (tg) { var sp = document.createElement('span'); sp.className = 'tag'; sp.textContent = tg; tags.appendChild(sp); });
+          left.appendChild(t); left.appendChild(d); left.appendChild(tags);
+          var right = document.createElement('span'); right.className = 'verdict'; right.textContent = ev.verdict;
+          btn.appendChild(left); btn.appendChild(right);
+          feed.appendChild(btn);
+        });
+      }
+
+      function renderScenario() {
+        var sc = DATA[state.sc];
+        document.getElementById('heroDot').className = 'dot ' + sc.dot;
+        document.getElementById('chartNote').textContent = sc.chartNote;
+        document.getElementById('duelCard').style.display = sc.showDuel ? 'block' : 'none';
+        var kpis = document.getElementById('kpis');
+        kpis.innerHTML = '';
+        sc.kpis.forEach(function (k) {
+          var d = document.createElement('div');
+          d.className = 'kpi ' + k.cls;
+          d.innerHTML = '<span>' + k.label + '</span><b>' + k.val + '</b>';
+          kpis.appendChild(d);
+        });
+        renderChart(sc);
+        renderFeed();
+        document.getElementById('chatLog').innerHTML = '';
+        addChatMsg('bot', sc.intro);
+      }
+
+      document.querySelectorAll('[data-sc]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.sc = b.getAttribute('data-sc');
+          state.filter = 'all';
+          document.querySelectorAll('[data-sc]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+          document.querySelectorAll('[data-f]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-f') === 'all')); });
+          renderScenario();
+        });
+      });
+
+      document.querySelectorAll('[data-f]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.filter = b.getAttribute('data-f');
+          document.querySelectorAll('[data-f]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+          renderFeed();
+        });
+      });
+
+      document.querySelectorAll('[data-q]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var q = b.getAttribute('data-q');
+          addChatMsg('user', b.textContent);
+          addChatMsg('bot', ANSWERS[q] || ANSWERS.zeroday);
+        });
+      });
+
+      renderScenario();
+    })();
+  </script>
 </body>
 </html>
